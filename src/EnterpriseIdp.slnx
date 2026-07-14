@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/apis/">
+    <Project Path="apis/AdminApi/AdminApi.csproj" />
+    <Project Path="apis/CustomerApi/CustomerApi.csproj" />
+  </Folder>
+  <Project Path="EnterpriseIdp.AppHost/EnterpriseIdp.AppHost.csproj" />
+  <Project Path="EnterpriseIdp.ServiceDefaults/EnterpriseIdp.ServiceDefaults.csproj" />
+</Solution>

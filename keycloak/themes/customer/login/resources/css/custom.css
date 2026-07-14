@@ -1,0 +1,17 @@
+/* Customer Portal branding - demonstrates per-client login theming (evaluation §2). */
+:root {
+  --pf-v5-global--primary-color--100: #0f766e;
+}
+
+#kc-header-wrapper {
+  color: #0f766e;
+}
+
+.login-pf-page {
+  background: linear-gradient(180deg, #ecfdf5 0%, #ffffff 60%);
+}
+
+.card-pf,
+#kc-form-wrapper {
+  border-top: 4px solid #0f766e;
+}

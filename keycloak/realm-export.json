@@ -1,0 +1,331 @@
+{
+  "id": "enterprise-poc",
+  "realm": "enterprise-poc",
+  "enabled": true,
+  "displayName": "Enterprise IdP POC",
+  "sslRequired": "none",
+  "registrationAllowed": true,
+  "registrationEmailAsUsername": false,
+  "resetPasswordAllowed": true,
+  "editUsernameAllowed": false,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "verifyEmail": true,
+
+  "passwordPolicy": "length(10) and notUsername and notEmail and passwordHistory(3) and forceExpiredPasswordChange(90) and specialChars(1) and upperCase(1) and lowerCase(1) and digits(1)",
+
+  "bruteForceProtected": true,
+  "permanentLockout": false,
+  "failureFactor": 5,
+  "waitIncrementSeconds": 60,
+  "maxFailureWaitSeconds": 900,
+  "maxDeltaTimeSeconds": 43200,
+  "minimumQuickLoginWaitSeconds": 60,
+  "quickLoginCheckMilliSeconds": 1000,
+
+  "ssoSessionIdleTimeout": 1800,
+  "ssoSessionMaxLifespan": 36000,
+  "accessTokenLifespan": 300,
+  "revokeRefreshToken": true,
+  "refreshTokenMaxReuse": 0,
+
+  "eventsEnabled": true,
+  "eventsExpiration": 604800,
+  "adminEventsEnabled": true,
+  "adminEventsDetailsEnabled": true,
+
+  "smtpServer": {
+    "host": "mail",
+    "port": "1025",
+    "from": "noreply@enterprise-poc.local",
+    "fromDisplayName": "Enterprise POC",
+    "ssl": "false",
+    "starttls": "false",
+    "auth": "false"
+  },
+
+  "roles": {
+    "realm": [
+      { "name": "customer", "description": "Baseline authenticated customer" },
+      {
+        "name": "manager",
+        "description": "Manager - includes customer",
+        "composite": true,
+        "composites": { "realm": ["customer"] }
+      },
+      {
+        "name": "admin",
+        "description": "Admin - includes manager (and transitively customer)",
+        "composite": true,
+        "composites": { "realm": ["manager"] }
+      }
+    ]
+  },
+
+  "users": [
+    {
+      "username": "alice.customer",
+      "email": "alice@enterprise-poc.local",
+      "emailVerified": true,
+      "enabled": true,
+      "firstName": "Alice",
+      "lastName": "Customer",
+      "credentials": [{ "type": "password", "value": "ChangeMe123!", "temporary": false }],
+      "realmRoles": ["customer"]
+    },
+    {
+      "username": "bob.manager",
+      "email": "bob@enterprise-poc.local",
+      "emailVerified": true,
+      "enabled": true,
+      "firstName": "Bob",
+      "lastName": "Manager",
+      "credentials": [{ "type": "password", "value": "ChangeMe123!", "temporary": false }],
+      "realmRoles": ["manager"]
+    },
+    {
+      "username": "carol.admin",
+      "email": "carol@enterprise-poc.local",
+      "emailVerified": true,
+      "enabled": true,
+      "firstName": "Carol",
+      "lastName": "Admin",
+      "credentials": [{ "type": "password", "value": "ChangeMe123!", "temporary": false }],
+      "realmRoles": ["admin"]
+    },
+    {
+      "username": "service-account-admin-api",
+      "enabled": true,
+      "serviceAccountClientId": "admin-api",
+      "realmRoles": ["manager"]
+    }
+  ],
+
+  "clients": [
+    {
+      "clientId": "customer-portal",
+      "name": "Customer Portal (React SPA)",
+      "enabled": true,
+      "publicClient": true,
+      "protocol": "openid-connect",
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "implicitFlowEnabled": false,
+      "serviceAccountsEnabled": false,
+      "redirectUris": ["http://localhost:5173/*"],
+      "webOrigins": ["http://localhost:5173"],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "login_theme": "customer",
+        "post.logout.redirect.uris": "http://localhost:5173/*",
+        "saml_idp_initiated_sso_url_name": "customer-portal",
+        "saml_assertion_consumer_url_redirect": "http://localhost:5173/"
+      },
+      "protocolMappers": [
+        {
+          "name": "customer-api-audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "consentRequired": false,
+          "config": {
+            "included.custom.audience": "customer-api",
+            "id.token.claim": "false",
+            "access.token.claim": "true"
+          }
+        }
+      ]
+    },
+    {
+      "clientId": "admin-portal",
+      "name": "Admin Portal (React SPA)",
+      "enabled": true,
+      "publicClient": true,
+      "protocol": "openid-connect",
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "implicitFlowEnabled": false,
+      "serviceAccountsEnabled": false,
+      "redirectUris": ["http://localhost:5174/*"],
+      "webOrigins": ["http://localhost:5174"],
+      "authenticationFlowBindingOverrides": {
+        "browser": "a1b2c3d4-0001-4000-8000-000000000001"
+      },
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "login_theme": "admin",
+        "post.logout.redirect.uris": "http://localhost:5174/*"
+      },
+      "protocolMappers": [
+        {
+          "name": "admin-api-audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "consentRequired": false,
+          "config": {
+            "included.custom.audience": "admin-api",
+            "id.token.claim": "false",
+            "access.token.claim": "true"
+          }
+        }
+      ]
+    },
+    {
+      "clientId": "customer-api",
+      "name": "Customer API (.NET resource server)",
+      "enabled": true,
+      "publicClient": false,
+      "bearerOnly": true,
+      "protocol": "openid-connect",
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false
+    },
+    {
+      "clientId": "admin-api",
+      "name": "Admin API (.NET resource server + service account)",
+      "enabled": true,
+      "publicClient": false,
+      "protocol": "openid-connect",
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "secret": "admin-api-dev-secret",
+      "attributes": {
+        "login_theme": "admin"
+      },
+      "protocolMappers": [
+        {
+          "name": "customer-api-audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "consentRequired": false,
+          "config": {
+            "included.custom.audience": "customer-api",
+            "id.token.claim": "false",
+            "access.token.claim": "true"
+          }
+        }
+      ]
+    }
+  ],
+
+  "identityProviders": [
+    {
+      "alias": "okta",
+      "displayName": "Login with Okta",
+      "providerId": "oidc",
+      "enabled": true,
+      "trustEmail": true,
+      "storeToken": false,
+      "addReadTokenRoleOnCreate": false,
+      "authenticateByDefault": false,
+      "linkOnly": false,
+      "firstBrokerLoginFlowAlias": "first broker login",
+      "config": {
+        "clientId": "REPLACE_WITH_OKTA_CLIENT_ID",
+        "clientSecret": "REPLACE_WITH_OKTA_CLIENT_SECRET",
+        "authorizationUrl": "https://REPLACE_WITH_OKTA_DOMAIN/oauth2/default/v1/authorize",
+        "tokenUrl": "https://REPLACE_WITH_OKTA_DOMAIN/oauth2/default/v1/token",
+        "userInfoUrl": "https://REPLACE_WITH_OKTA_DOMAIN/oauth2/default/v1/userinfo",
+        "jwksUrl": "https://REPLACE_WITH_OKTA_DOMAIN/oauth2/default/v1/keys",
+        "issuer": "https://REPLACE_WITH_OKTA_DOMAIN/oauth2/default",
+        "useJwksUrl": "true",
+        "syncMode": "IMPORT",
+        "clientAuthMethod": "client_secret_post",
+        "defaultScope": "openid profile email"
+      }
+    },
+    {
+      "alias": "okta-saml",
+      "displayName": "Login with Okta (SAML)",
+      "providerId": "saml",
+      "enabled": true,
+      "trustEmail": true,
+      "storeToken": false,
+      "addReadTokenRoleOnCreate": false,
+      "authenticateByDefault": false,
+      "linkOnly": false,
+      "firstBrokerLoginFlowAlias": "first broker login",
+      "config": {
+        "syncMode": "IMPORT",
+        "nameIDPolicyFormat": "urn:oasis:names:tc:SAML:2.0:nameid-format:persistent",
+        "principalType": "SUBJECT",
+        "singleSignOnServiceUrl": "https://REPLACE_WITH_OKTA_DOMAIN/app/REPLACE_WITH_OKTA_APP_ID/sso/saml",
+        "singleLogoutServiceUrl": "https://REPLACE_WITH_OKTA_DOMAIN/app/REPLACE_WITH_OKTA_APP_ID/slo/saml",
+        "idpEntityId": "http://www.okta.com/REPLACE_WITH_OKTA_IDP_ISSUER_ID",
+        "signingCertificate": "REPLACE_WITH_OKTA_X509_SIGNING_CERTIFICATE",
+        "wantAuthnRequestsSigned": "false",
+        "wantAssertionsSigned": "true",
+        "wantAssertionsEncrypted": "false",
+        "validateSignature": "true",
+        "postBindingResponse": "true",
+        "postBindingAuthnRequest": "true",
+        "postBindingLogout": "true"
+      }
+    }
+  ],
+
+  "authenticationFlows": [
+    {
+      "id": "a1b2c3d4-0001-4000-8000-000000000001",
+      "alias": "admin-browser",
+      "description": "Copy of the built-in browser flow that also forces OTP enrollment/verification for every admin-portal user.",
+      "providerId": "basic-flow",
+      "topLevel": true,
+      "builtIn": false,
+      "authenticationExecutions": [
+        {
+          "authenticator": "auth-cookie",
+          "authenticatorFlow": false,
+          "requirement": "ALTERNATIVE",
+          "priority": 10,
+          "userSetupAllowed": false
+        },
+        {
+          "authenticator": "auth-spnego",
+          "authenticatorFlow": false,
+          "requirement": "DISABLED",
+          "priority": 20,
+          "userSetupAllowed": false
+        },
+        {
+          "authenticator": "identity-provider-redirector",
+          "authenticatorFlow": false,
+          "requirement": "ALTERNATIVE",
+          "priority": 25,
+          "userSetupAllowed": false
+        },
+        {
+          "authenticatorFlow": true,
+          "requirement": "ALTERNATIVE",
+          "priority": 30,
+          "flowAlias": "admin-browser Forms",
+          "userSetupAllowed": false
+        }
+      ]
+    },
+    {
+      "alias": "admin-browser Forms",
+      "description": "Every user of admin-portal must complete username/password AND OTP - no role condition, applies to all.",
+      "providerId": "basic-flow",
+      "topLevel": false,
+      "builtIn": false,
+      "authenticationExecutions": [
+        {
+          "authenticator": "auth-username-password-form",
+          "authenticatorFlow": false,
+          "requirement": "REQUIRED",
+          "priority": 10,
+          "userSetupAllowed": false
+        },
+        {
+          "authenticator": "auth-otp-form",
+          "authenticatorFlow": false,
+          "requirement": "REQUIRED",
+          "priority": 20,
+          "userSetupAllowed": false
+        }
+      ]
+    }
+  ]
+}

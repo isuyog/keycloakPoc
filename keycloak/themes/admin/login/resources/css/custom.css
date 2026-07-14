@@ -1,0 +1,17 @@
+/* Admin Portal branding - demonstrates per-client login theming (evaluation §2). */
+:root {
+  --pf-v5-global--primary-color--100: #7c2d12;
+}
+
+#kc-header-wrapper {
+  color: #7c2d12;
+}
+
+.login-pf-page {
+  background: linear-gradient(180deg, #fff7ed 0%, #ffffff 60%);
+}
+
+.card-pf,
+#kc-form-wrapper {
+  border-top: 4px solid #7c2d12;
+}

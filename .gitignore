@@ -1,0 +1,27 @@
+# .NET
+bin/
+obj/
+*.user
+*.suo
+
+# Node / Vite
+node_modules/
+dist/
+.vite/
+
+# Aspire
+**/obj/EnterpriseIdp.AppHost.csproj.nuget.*
+
+# Editors / OS
+.vs/
+.idea/
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+
+# Logs
+*.log
+npm-debug.log*
+
+# Claude Code local session data
+.claude/
